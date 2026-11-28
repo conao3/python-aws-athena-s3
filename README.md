@@ -2,7 +2,7 @@
 <p align="center"><strong>Query S3 data in Amazon Athena with a Python Lambda connector</strong></p>
 <p align="center"><a href="https://github.com/conao3/python-aws-athena-s3/actions/workflows/ci.yml"><img src="https://github.com/conao3/python-aws-athena-s3/actions/workflows/ci.yml/badge.svg?branch=master" alt="CI"></a> <a href="https://github.com/conao3/python-aws-athena-s3/stargazers"><img src="https://img.shields.io/github/stars/conao3/python-aws-athena-s3?style=flat" alt="GitHub stars"></a></p>
 <p align="center"><a href="#installation">Installation</a> | <a href="#development">Development</a> | <a href="#deployment">Deployment</a> | <a href="#license">License</a></p>
-<h1 align="center">python-aws-athena-s3</h1>
+<h1>python-aws-athena-s3</h1>
 
 An AWS Athena Federated Query connector for S3 data sources, implemented as an AWS Lambda function in Python.
 
