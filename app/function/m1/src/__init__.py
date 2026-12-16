@@ -30,13 +30,12 @@ class Formatter(logging.Formatter):
 
 
 if os.environ.get("LAMBDA_TASK_ROOT"):
-    import logging.config
-    import pathlib
+    from pathlib import Path
 
     import yaml
 
     # Disable all AWS managed handlers
     logging.getLogger().handlers.clear()
 
-    with open(pathlib.Path() / "src" / "logging.conf.yml", "r") as f:
+    with Path(__file__).with_name("logging.conf.yml").open(encoding="utf-8") as f:
         logging.config.dictConfig(yaml.safe_load(f))

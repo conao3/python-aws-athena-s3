@@ -4,31 +4,17 @@ import uuid
 from typing import Any
 
 import pyarrow
-import pydantic
-import pydantic.alias_generators
+from pydantic import Field
 
 from .. import subr
+from ._models import MetadataRequest
+from ._models import TableName as ArgumentTable
 
 
-class ArgumentTable(pydantic.BaseModel):
-    class Config:
-        alias_generator = pydantic.alias_generators.to_camel
-
-    schema_name: str
-    table_name: str
-
-
-class Argument(pydantic.BaseModel):
-    class Config:
-        alias_generator = pydantic.alias_generators.to_camel
-
-    type_: str = pydantic.Field(..., alias="@type")
-    identity: dict[str, Any]
-    query_id: str
-    catalog_name: str
+class Argument(MetadataRequest):
     table_name: ArgumentTable
     constraints: dict[str, Any]
-    schema_: str = pydantic.Field(..., alias="schema")
+    schema_: str = Field(alias="schema")
     partition_columns: list[str]
 
 

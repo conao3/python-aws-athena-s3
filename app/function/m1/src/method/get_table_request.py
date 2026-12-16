@@ -3,28 +3,13 @@ from __future__ import annotations
 from typing import Any
 
 import pyarrow
-import pydantic
-import pydantic.alias_generators
 
 from .. import subr
+from ._models import MetadataRequest
+from ._models import TableName as ArgumentTable
 
 
-class ArgumentTable(pydantic.BaseModel):
-    class Config:
-        alias_generator = pydantic.alias_generators.to_camel
-
-    schema_name: str
-    table_name: str
-
-
-class Argument(pydantic.BaseModel):
-    class Config:
-        alias_generator = pydantic.alias_generators.to_camel
-
-    type_: str = pydantic.Field(..., alias="@type")
-    identity: dict[str, Any]
-    query_id: str
-    catalog_name: str
+class Argument(MetadataRequest):
     table_name: ArgumentTable
 
 

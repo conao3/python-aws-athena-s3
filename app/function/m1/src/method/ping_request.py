@@ -2,18 +2,11 @@ from __future__ import annotations
 
 from typing import Any
 
-import pydantic
-import pydantic.alias_generators
+from ._models import MetadataRequest
 
 
-class Argument(pydantic.BaseModel):
-    class Config:
-        alias_generator = pydantic.alias_generators.to_camel
-
-    type_: str = pydantic.Field(..., alias="@type")
-    identity: dict[str, Any]
-    query_id: str
-    catalog_name: str
+class Argument(MetadataRequest):
+    pass
 
 
 def handler(arg_: dict[str, Any]) -> dict[str, Any]:

@@ -4,24 +4,35 @@
 <p align="center"><a href="#installation">Installation</a> | <a href="#development">Development</a> | <a href="#deployment">Deployment</a> | <a href="#license">License</a></p>
 <h1>python-aws-athena-s3</h1>
 
-An AWS Athena Federated Query connector for S3 data sources, implemented as an AWS Lambda function in Python.
+An AWS Athena Federated Query connector prototype for S3 data sources, implemented as an AWS Lambda function in Python.
 
 ## Overview
 
-This project provides a custom data source connector for Amazon Athena, enabling federated queries against S3-based datasets. It implements the Athena Query Federation SDK protocol and supports the standard connector request types.
+The Lambda implements the metadata portion of the Athena Query Federation SDK protocol for a static demo catalog. It does not discover S3 objects, generate splits, or read records, so it cannot yet run end-to-end queries against S3.
 
 ### Supported Operations
 
-- **PingRequest** - Health check and connectivity verification
-- **ListSchemasRequest** - Enumerate available schemas/databases
-- **ListTablesRequest** - List tables within a schema
-- **GetTableRequest** - Retrieve table metadata and schema definitions
-- **GetTableLayoutRequest** - Get table partitioning information
+- **PingRequest** - Connector handshake (no external connectivity check)
+- **ListSchemasRequest** - List the demo schema, `s3`
+- **ListTablesRequest** - List demo tables, with optional pagination
+- **GetTableRequest** - Return the demo Arrow schema (`id` and `name` as strings)
+- **GetTableLayoutRequest** - Return an empty Arrow partitions block
+
+### Table pagination
+
+`ListTablesRequest` returns all demo tables by default. Send a positive
+`pageSize` to limit the number of tables in a response. If `nextToken` is not
+`null`, pass it back unchanged in a follow-up request for the same catalog and
+schema. A missing, `null`, or zero `pageSize` returns all remaining tables.
+Negative sizes and invalid nonempty tokens are rejected.
+
+The Lambda logs the name of each handled operation, not the full event or
+response.
 
 ## Requirements
 
 - Nix with flakes enabled (`nix develop` provides Python 3.14, Poetry with poetry-plugin-export, gcc, and make)
-- AWS credentials with appropriate permissions
+- AWS credentials with appropriate permissions for deployment only
 
 ## Installation
 
@@ -43,7 +54,16 @@ Run the formatter check, the lockfile checks, the tests, and the Lambda layer bu
 nix develop --command make check
 ```
 
-Format the sources with `make format`.
+Format the sources with `make format`. With dependencies already installed,
+run just the offline Lambda tests:
+
+```bash
+cd app/function/m1
+poetry run python -m unittest discover -s test -t .
+```
+
+These tests invoke the Lambda handler with synthetic events and round-trip the
+Arrow payloads locally; they do not call AWS.
 
 ## Deployment
 

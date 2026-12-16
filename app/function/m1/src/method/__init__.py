@@ -1,3 +1,5 @@
+import logging
+from collections.abc import Mapping
 from typing import Any
 
 from . import (
@@ -8,6 +10,8 @@ from . import (
     ping_request,
 )
 
+logger = logging.getLogger(__name__)
+
 mapping = {
     "PingRequest": ping_request.handler,
     "ListSchemasRequest": list_schemas_request.handler,
@@ -17,13 +21,20 @@ mapping = {
 }
 
 
-def handler(arg: dict[str, Any]) -> dict[str, Any]:
+def handler(arg: Mapping[str, Any]) -> dict[str, Any]:
+    if not isinstance(arg, Mapping):
+        raise TypeError("Request must be a JSON object")
+
     type_ = arg.get("@type")
     if type_ is None:
         raise ValueError("Missing required argument: @type")
+    if not isinstance(type_, str):
+        raise TypeError("@type must be a string")
 
     fn = mapping.get(type_)
     if fn is None:
-        raise ValueError(f"Unknown type: {type_}")
+        raise ValueError("Unknown type: unsupported @type")
 
-    return fn(arg)
+    response = fn(arg)
+    logger.info("Handled %s", type_)
+    return response
