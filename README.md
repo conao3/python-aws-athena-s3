@@ -23,8 +23,9 @@ The Lambda implements the metadata portion of the Athena Query Federation SDK pr
 `ListTablesRequest` returns all demo tables by default. Send a positive
 `pageSize` to limit the number of tables in a response. If `nextToken` is not
 `null`, pass it back unchanged in a follow-up request for the same catalog and
-schema. A missing, `null`, or zero `pageSize` returns all remaining tables.
-Negative sizes and invalid nonempty tokens are rejected.
+schema. A missing, `null`, zero, or `-1` `pageSize` returns all remaining tables;
+`-1` is the unlimited page size of the Athena Query Federation SDK. Sizes below
+`-1` and invalid nonempty tokens are rejected.
 
 The Lambda logs the name of each handled operation, not the full event or
 response.

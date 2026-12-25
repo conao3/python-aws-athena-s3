@@ -107,6 +107,8 @@ class TestHandler(unittest.TestCase):
             {},
             {"pageSize": None, "nextToken": None},
             {"pageSize": 0, "nextToken": ""},
+            {"pageSize": -1},
+            {"pageSize": -1, "nextToken": None},
             {"pageSize": 3},
             {"pageSize": 100},
         ):
@@ -150,16 +152,25 @@ class TestHandler(unittest.TestCase):
             [table["tableName"] for table in first["tables"]],
             ["customers", "organizations"],
         )
-        last = index.handler(
-            request("ListTablesRequest", schemaName="s3", nextToken=first["nextToken"]),
-            None,
-        )
-        self.assertEqual(last["tables"], [{"schemaName": "s3", "tableName": "people"}])
-        self.assertIsNone(last["nextToken"])
+        for fields in ({}, {"pageSize": 0}, {"pageSize": -1}):
+            with self.subTest(fields=fields):
+                last = index.handler(
+                    request(
+                        "ListTablesRequest",
+                        schemaName="s3",
+                        nextToken=first["nextToken"],
+                        **fields,
+                    ),
+                    None,
+                )
+                self.assertEqual(
+                    last["tables"], [{"schemaName": "s3", "tableName": "people"}]
+                )
+                self.assertIsNone(last["nextToken"])
 
     def test_invalid_pagination(self):
         for fields in (
-            {"pageSize": -1},
+            {"pageSize": -2},
             {"nextToken": "not-a-token"},
             {"nextToken": "3"},
             {"nextToken": 1},

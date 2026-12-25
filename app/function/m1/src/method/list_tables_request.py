@@ -6,6 +6,8 @@ from pydantic import Field
 
 from ._models import MetadataRequest
 
+# ListTablesRequest.UNLIMITED_PAGE_SIZE_VALUE in the Athena Query Federation SDK.
+_UNLIMITED_PAGE_SIZE = -1
 _TABLE_NAMES = ("customers", "organizations", "people")
 _CONTINUATIONS = {str(index): index for index in range(1, len(_TABLE_NAMES))}
 
@@ -13,7 +15,7 @@ _CONTINUATIONS = {str(index): index for index in range(1, len(_TABLE_NAMES))}
 class Argument(MetadataRequest):
     schema_name: str
     next_token: str | None = None
-    page_size: int | None = Field(default=None, ge=0)
+    page_size: int | None = Field(default=None, ge=_UNLIMITED_PAGE_SIZE)
 
 
 def handler(arg_: dict[str, Any]) -> dict[str, Any]:
@@ -26,7 +28,7 @@ def handler(arg_: dict[str, Any]) -> dict[str, Any]:
         start = _CONTINUATIONS[arg.next_token]
     stop = (
         min(start + arg.page_size, len(_TABLE_NAMES))
-        if arg.page_size
+        if arg.page_size and arg.page_size > 0
         else len(_TABLE_NAMES)
     )
 
