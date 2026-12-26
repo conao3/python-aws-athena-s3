@@ -1,0 +1,45 @@
+{
+  "base": "b2b6d2bcfe5e2b028c6ceaac146929cbd04e2b8c",
+  "environment": "Codex Cloud Linux x86_64",
+  "python": "3.14.10",
+  "packages": {
+    "aws_lambda_powertools": "3.42.1",
+    "pydantic": "2.14.4",
+    "jmespath": "1.1.0",
+    "annotated-types": "0.8.0",
+    "PyYAML": "6.0.5",
+    "pyarrow": "26.0.1",
+    "typing-inspection": "0.4.5",
+    "typing_extensions": "4.16.0",
+    "pydantic_core": "2.50.5"
+  },
+  "cwd": "app/function/m1",
+  "command": "python -m unittest discover -s test -t .",
+  "tests_per_run": 15,
+  "exit_codes": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "wall_seconds": [
+    2.099906863,
+    0.95084614,
+    0.675115248,
+    0.739875439,
+    0.680381248,
+    0.762328315,
+    0.970087629,
+    0.771795403,
+    0.964237031,
+    0.882125756
+  ],
+  "median_seconds": 0.8269605795,
+  "flakes_observed": 0
+}

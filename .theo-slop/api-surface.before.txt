@@ -1,0 +1,21 @@
+Python modules under app/function/m1/src
+src.main.index.handler(event: Any, context: LambdaContext) -> dict[str, Any]
+src.method.handler(arg: Mapping[str, Any]) -> dict[str, Any]
+src.method.mapping maps @type to each request module's handler(arg_: dict[str, Any]) -> dict[str, Any].
+src.subr.pyarrow.encode_object(pya_obj: Any) -> str (base64 IPC without continuation marker)
+src.JsonFormatter and src.Formatter expose formatMessage(self, record: logging.LogRecord) -> str.
+
+Each src.method request module exposes Argument derived from _models.MetadataRequest.
+Shared required wire keys are @type (str), identity (object), queryId and catalogName (str).
+ArgumentTable in both get modules aliases _models.TableName {schemaName: str, tableName: str}.
+Each response contains @type and catalogName.
+
+ping_request: PingRequest -> PingResponse {queryId, sourceType=athena_python_sdk, capabilities=24, serDeVersion=4}
+list_schemas_request: ListSchemasRequest -> ListSchemasResponse {schemas=[s3]}
+list_tables_request: ListTablesRequest {schemaName, nextToken?: str|null, pageSize?: int|null} -> ListTablesResponse {tables: TableName[], nextToken: str|null}
+  Omitted, null, 0 and -1 sizes return the remainder. Tokens are opaque. Empty token starts at zero.
+get_table_request: GetTableRequest {tableName: TableName} -> GetTableResponse {tableName, schema, partitionColumns=[]}
+get_table_layout_request: GetTableLayoutRequest {tableName: TableName, constraints: object, schema: str, partitionColumns: str[]} -> GetTableLayoutResponse {tableName, partitions: {aId: UUID4, schema, records}}
+
+Dispatch errors: TypeError for non-object or non-string type, ValueError for missing/null/unknown type or invalid nonempty token. Model errors raise pydantic.ValidationError.
+Deployment CLI: deploy/sh/090_application --env ENV --prefix PREFIX [--profile PROFILE] | -h | --help
