@@ -123,7 +123,6 @@ class TestHandler(unittest.TestCase):
     def test_list_tables_pages(self):
         token = None
         tokens = []
-        names = []
         for expected in ("customers", "organizations", "people"):
             response = index.handler(
                 request(
@@ -135,11 +134,9 @@ class TestHandler(unittest.TestCase):
             self.assertEqual(
                 response["tables"], [{"schemaName": "s3", "tableName": expected}]
             )
-            names.append(response["tables"][0]["tableName"])
             token = response["nextToken"]
             tokens.append(token)
 
-        self.assertEqual(names, ["customers", "organizations", "people"])
         self.assertTrue(all(isinstance(t, str) and t for t in tokens[:2]))
         self.assertNotEqual(tokens[0], tokens[1])
         self.assertIsNone(tokens[-1])
